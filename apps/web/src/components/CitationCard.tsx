@@ -1,42 +1,53 @@
-import { Anchor, Badge, Card, Group, Text } from '@mantine/core';
+import { Group, Paper, Text } from '@mantine/core';
 import { documentFileUrl } from '../api/client';
 import type { Citation } from '../api/types';
+import { docAccent, MONO } from '../theme';
+import { IconExternal } from './icons';
 
 interface Props {
   citation: Citation;
   index: number;
 }
 
+/** A source the answer cites; the whole card opens the document at the cited page. */
 export function CitationCard({ citation, index }: Props) {
   const isPdf = citation.mimeType === 'application/pdf';
   const location = isPdf
     ? `p. ${citation.page ?? 1}`
-    : (citation.sectionHeading?.split(' > ').pop() ?? 'document');
+    : `§ ${citation.sectionHeading?.split(' > ').pop() ?? 'document'}`;
+  const accent = docAccent(citation.title);
 
   return (
-    <Card withBorder padding="sm" radius="md">
-      <Group gap="xs" wrap="nowrap" mb={6} align="flex-start">
-        <Badge size="sm" variant="light" circle>
-          {index}
-        </Badge>
-        <Text fw={600} size="sm" lineClamp={2} style={{ flex: 1 }}>
-          {citation.title}
+    <Paper
+      component="a"
+      href={documentFileUrl(citation.docId, citation.page)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="app-surface app-source"
+      p="sm"
+      radius="md"
+      style={{
+        borderLeftColor: `var(--mantine-color-${accent.color}-6)`,
+        textDecoration: 'none',
+        color: 'inherit',
+        display: 'block',
+      }}
+      aria-label={`Open ${citation.title}, ${location}`}
+    >
+      <Group justify="space-between" gap="xs" wrap="nowrap" mb={4}>
+        <Text size="10px" ff={MONO} c="dimmed" tt="uppercase" fw={600}>
+          [{index}] {accent.kind} · {location}
         </Text>
-        <Badge size="sm" variant="outline" color="gray" style={{ flexShrink: 0 }}>
-          {isPdf ? location : `§ ${location}`}
-        </Badge>
+        <Text c="dimmed" span style={{ display: 'flex' }}>
+          <IconExternal size={13} />
+        </Text>
       </Group>
-      <Text size="sm" c="dimmed" lineClamp={3} mb={8}>
+      <Text fw={600} size="sm" lineClamp={2} mb={4}>
+        {citation.title}
+      </Text>
+      <Text size="xs" c="dimmed" lineClamp={3} style={{ lineHeight: 1.5 }}>
         {citation.snippet}
       </Text>
-      <Anchor
-        href={documentFileUrl(citation.docId, citation.page)}
-        target="_blank"
-        rel="noopener noreferrer"
-        size="sm"
-      >
-        {isPdf ? `Open PDF at page ${citation.page ?? 1} ↗` : 'Open document ↗'}
-      </Anchor>
-    </Card>
+    </Paper>
   );
 }

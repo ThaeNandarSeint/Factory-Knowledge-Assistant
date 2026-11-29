@@ -1,0 +1,157 @@
+:root {
+  --app-bg: #f5f4f1;
+  --app-surface: #ffffff;
+  --app-sidebar: #eceae5;
+  --app-line: rgba(20, 21, 23, 0.09);
+  --app-grid: rgba(20, 21, 23, 0.05);
+  --app-code-bg: #17181b;
+  --app-code-fg: #e6e3dc;
+}
+
+[data-mantine-color-scheme='dark'] {
+  --app-bg: #141517;
+  --app-surface: #1a1c1f;
+  --app-sidebar: #101113;
+  --app-line: rgba(255, 255, 255, 0.07);
+  --app-grid: rgba(255, 255, 255, 0.035);
+  --app-code-bg: #0c0d0e;
+  --app-code-fg: #e6e3dc;
+}
+
+body {
+  background: var(--app-bg);
+}
+
+/* Blueprint grid behind the empty state. */
+.app-blueprint {
+  background-image:
+    linear-gradient(var(--app-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%);
+}
+
+.app-surface {
+  background: var(--app-surface);
+  border: 1px solid var(--app-line);
+}
+
+.app-example {
+  transition:
+    border-color 120ms,
+    transform 120ms,
+    box-shadow 120ms;
+}
+.app-example:hover {
+  border-color: var(--mantine-color-signal-5);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.app-composer {
+  transition:
+    border-color 120ms,
+    box-shadow 120ms;
+}
+.app-composer:focus-within {
+  border-color: var(--mantine-color-signal-5);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mantine-color-signal-5) 22%, transparent);
+}
+
+.app-code {
+  background: var(--app-code-bg);
+  color: var(--app-code-fg);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 10px 12px;
+  border-radius: var(--mantine-radius-sm);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
+.app-cite {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: 4px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 11.5px;
+  line-height: 18px;
+  vertical-align: 1px;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--mantine-color-text);
+  background: color-mix(in srgb, var(--mantine-color-signal-5) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mantine-color-signal-5) 45%, transparent);
+}
+a.app-cite:hover {
+  background: color-mix(in srgb, var(--mantine-color-signal-5) 32%, transparent);
+}
+.app-cite[data-state='pending'] {
+  background: transparent;
+  border-color: var(--app-line);
+  color: var(--mantine-color-dimmed);
+}
+.app-cite[data-state='unverified'] {
+  background: transparent;
+  border: 1px dashed var(--mantine-color-orange-6);
+  color: var(--mantine-color-orange-6);
+}
+
+.app-source {
+  border-left-width: 3px;
+  transition: border-color 120ms;
+}
+
+.app-navq {
+  display: block;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: 13px;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-navq:hover {
+  background: var(--app-line);
+  color: var(--mantine-color-text);
+}
+
+@keyframes app-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.app-pulse {
+  animation: app-pulse 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-pulse {
+    animation: none;
+  }
+  .app-example:hover {
+    transform: none;
+  }
+}
+
+/* The composer frame shows focus (amber ring), so the textarea itself needs no outline. */
+.app-composer textarea:focus,
+.app-composer textarea:focus-visible {
+  outline: none;
+}

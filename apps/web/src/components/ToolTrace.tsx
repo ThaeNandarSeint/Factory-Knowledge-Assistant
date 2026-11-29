@@ -1,12 +1,20 @@
-import { Accordion, Badge, Code, Group, Loader, Stack, Text, UnstyledButton } from '@mantine/core';
-import { useState } from 'react';
+import { Badge, Box, Group, Loader, Stack, Text, UnstyledButton } from '@mantine/core';
+import { useState, type ReactNode } from 'react';
 import type { ToolRun } from '../chat/state';
+import { MONO } from '../theme';
+import { IconCheck, IconChevron, IconDatabase, IconSearch, IconTable, IconX } from './icons';
 import { SqlResultTable } from './SqlResultTable';
 
 const LABELS: Record<string, string> = {
-  search_docs: 'Search documents',
+  search_docs: 'Searched documents',
   get_db_schema: 'Read database schema',
-  query_factory_db: 'Query production data',
+  query_factory_db: 'Queried production data',
+};
+
+const ICONS: Record<string, ReactNode> = {
+  search_docs: <IconSearch size={13} />,
+  get_db_schema: <IconTable size={13} />,
+  query_factory_db: <IconDatabase size={13} />,
 };
 
 function describeInput(run: ToolRun): string {
@@ -19,16 +27,39 @@ function describeInput(run: ToolRun): string {
     return `“${String(input['query'] ?? '')}”${filters.length ? ` · ${filters.join(', ')}` : ''}`;
   }
   if (run.name === 'query_factory_db')
-    return String(input['purpose'] ?? input['sql'] ?? '').slice(0, 120);
+    return String(input['purpose'] ?? input['sql'] ?? '').slice(0, 140);
   return '';
 }
 
-function StatusIcon({ status }: { status: ToolRun['status'] }) {
-  if (status === 'running') return <Loader size={12} />;
+function StatusDot({ status }: { status: ToolRun['status'] }) {
+  const color =
+    status === 'running'
+      ? 'var(--mantine-color-signal-5)'
+      : status === 'ok'
+        ? 'var(--mantine-color-teal-6)'
+        : 'var(--mantine-color-red-6)';
   return (
-    <Text span c={status === 'ok' ? 'teal' : 'red'} fw={700} size="sm" w={12} ta="center">
-      {status === 'ok' ? '✓' : '✕'}
-    </Text>
+    <Box
+      w={18}
+      h={18}
+      style={{
+        borderRadius: 999,
+        border: `1.5px solid ${color}`,
+        color,
+        display: 'grid',
+        placeItems: 'center',
+        background: 'var(--app-bg)',
+        flexShrink: 0,
+      }}
+    >
+      {status === 'running' ? (
+        <Loader size={9} color="signal.5" />
+      ) : status === 'ok' ? (
+        <IconCheck size={11} strokeWidth={2.6} />
+      ) : (
+        <IconX size={11} strokeWidth={2.6} />
+      )}
+    </Box>
   );
 }
 
@@ -43,7 +74,7 @@ function ToolDetails({ run }: { run: ToolRun }) {
   switch (data.kind) {
     case 'search':
       return (
-        <Stack gap={6}>
+        <Stack gap={8}>
           <Group gap="xs">
             <Text size="xs" c="dimmed">
               Retrieval quality
@@ -61,9 +92,8 @@ function ToolDetails({ run }: { run: ToolRun }) {
               <Text size="sm" fw={500}>
                 {i + 1}. {r.citation}
               </Text>
-              <Text size="xs" c="dimmed">
-                vector #{r.vectorRank ?? '–'} · keyword #{r.keywordRank ?? '–'} · RRF{' '}
-                {r.score.toFixed(4)}
+              <Text size="11px" c="dimmed" ff={MONO}>
+                vec #{r.vectorRank ?? '–'} · kw #{r.keywordRank ?? '–'} · rrf {r.score.toFixed(4)}
                 {r.sectionHeading ? ` · ${r.sectionHeading}` : ''}
               </Text>
             </div>
@@ -87,85 +117,118 @@ function ToolDetails({ run }: { run: ToolRun }) {
   }
 }
 
+function TraceStep({ run, last }: { run: ToolRun; last: boolean }) {
+  const [open, setOpen] = useState(false);
+  const detail = describeInput(run);
+  return (
+    <Group align="flex-start" gap={10} wrap="nowrap" pos="relative">
+      {!last && (
+        <Box
+          pos="absolute"
+          left={8.5}
+          top={20}
+          bottom={-6}
+          w={1}
+          style={{ background: 'var(--app-line)' }}
+        />
+      )}
+      <StatusDot status={run.status} />
+      <Box style={{ flex: 1, minWidth: 0 }} pb={last ? 0 : 10}>
+        <UnstyledButton
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          disabled={!run.data}
+          w="100%"
+        >
+          <Group gap={6} wrap="nowrap">
+            <Text c="dimmed" span style={{ display: 'flex' }}>
+              {ICONS[run.name]}
+            </Text>
+            <Text size="sm" fw={500} style={{ flexShrink: 0 }}>
+              {LABELS[run.name] ?? run.name}
+            </Text>
+            {run.summary && (
+              <Text size="xs" c={run.status === 'error' ? 'red' : 'dimmed'} truncate>
+                · {run.summary}
+              </Text>
+            )}
+            <Box style={{ flex: 1 }} />
+            {run.durationMs !== undefined && (
+              <Text size="11px" c="dimmed" ff={MONO} style={{ flexShrink: 0 }}>
+                {run.durationMs} ms
+              </Text>
+            )}
+            {run.data && (
+              <Text c="dimmed" span style={{ display: 'flex', flexShrink: 0 }}>
+                <IconChevron
+                  size={13}
+                  style={{
+                    transform: open ? 'rotate(90deg)' : 'none',
+                    transition: 'transform 120ms',
+                  }}
+                />
+              </Text>
+            )}
+          </Group>
+          {detail && (
+            <Text size="xs" c="dimmed" ff={MONO} lineClamp={open ? undefined : 1} mt={2}>
+              {detail}
+            </Text>
+          )}
+        </UnstyledButton>
+        {open && (
+          <Box mt="xs" mb={4}>
+            <ToolDetails run={run} />
+          </Box>
+        )}
+      </Box>
+    </Group>
+  );
+}
+
 export function ToolTrace({ tools, streaming }: { tools: readonly ToolRun[]; streaming: boolean }) {
   const [open, setOpen] = useState(false);
   if (tools.length === 0) return null;
   const running = tools.find((t) => t.status === 'running');
   const failed = tools.filter((t) => t.status === 'error').length;
+  const expanded = open || (streaming && tools.length > 0);
 
   return (
-    <div>
-      <UnstyledButton onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <Group gap={6}>
-          <svg
-            width="10"
-            height="10"
-            viewBox="0 0 10 10"
-            aria-hidden="true"
+    <Box
+      className="app-surface"
+      style={{ borderRadius: 'var(--mantine-radius-md)', background: 'transparent' }}
+      px="sm"
+      py={8}
+    >
+      <UnstyledButton onClick={() => setOpen((o) => !o)} aria-expanded={expanded} w="100%">
+        <Group gap={8} wrap="nowrap">
+          <IconChevron
+            size={13}
             style={{
-              transform: open ? 'rotate(90deg)' : 'none',
+              transform: expanded ? 'rotate(90deg)' : 'none',
               transition: 'transform 120ms',
               color: 'var(--mantine-color-dimmed)',
+              flexShrink: 0,
             }}
-          >
-            <path
-              d="M3 1.5 L7 5 L3 8.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <Text size="xs" c="dimmed" fw={500}>
-            Tool trace · {tools.length} call{tools.length === 1 ? '' : 's'}
+          />
+          <Text size="xs" fw={600} c="dimmed" ff={MONO} tt="uppercase">
+            {streaming && running ? 'Working' : 'Steps'} · {tools.length}
             {failed > 0 ? ` · ${failed} failed` : ''}
           </Text>
-          {streaming && running && (
-            <Group gap={4}>
-              <Loader size={10} />
-              <Text size="xs" c="dimmed">
-                {LABELS[running.name] ?? running.name}…
-              </Text>
-            </Group>
+          {!expanded && (
+            <Text size="xs" c="dimmed" truncate>
+              {[...new Set(tools.map((t) => LABELS[t.name] ?? t.name))].join(' → ')}
+            </Text>
           )}
         </Group>
       </UnstyledButton>
-      {/* Plain conditional render: Collapse fixes its height, which clips accordion panels opened later. */}
-      {open && (
-        <Accordion multiple variant="contained" mt="xs" chevronPosition="right">
-          {tools.map((run) => (
-            <Accordion.Item key={run.id} value={run.id}>
-              <Accordion.Control>
-                <Group gap="xs" wrap="nowrap">
-                  <StatusIcon status={run.status} />
-                  <Code>{run.name}</Code>
-                  <Text size="xs" c="dimmed" lineClamp={1} style={{ flex: 1 }}>
-                    {describeInput(run)}
-                  </Text>
-                  {run.summary && (
-                    <Text
-                      size="xs"
-                      c={run.status === 'error' ? 'red' : 'dimmed'}
-                      lineClamp={1}
-                      maw={260}
-                    >
-                      {run.summary}
-                    </Text>
-                  )}
-                  {run.durationMs !== undefined && (
-                    <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>
-                      {run.durationMs} ms
-                    </Text>
-                  )}
-                </Group>
-              </Accordion.Control>
-              <Accordion.Panel>
-                <ToolDetails run={run} />
-              </Accordion.Panel>
-            </Accordion.Item>
+      {expanded && (
+        <Stack gap={0} mt={10}>
+          {tools.map((run, i) => (
+            <TraceStep key={run.id} run={run} last={i === tools.length - 1} />
           ))}
-        </Accordion>
+        </Stack>
       )}
-    </div>
+    </Box>
   );
 }

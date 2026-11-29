@@ -1,4 +1,4 @@
-import { Anchor, Code, List, Table, Text, Title, Tooltip } from '@mantine/core';
+import { Code, List, Table, Text, Title, Tooltip } from '@mantine/core';
 import { Fragment, type ReactNode } from 'react';
 import { documentFileUrl } from '../api/client';
 import type { Citation } from '../api/types';
@@ -22,28 +22,28 @@ function CitationChip({
 }) {
   if (citation) {
     return (
-      <Anchor
+      <a
+        className="app-cite"
         href={documentFileUrl(citation.docId, citation.page)}
         target="_blank"
         rel="noopener noreferrer"
-        size="sm"
-        fw={500}
+        title={`${citation.title}${citation.page ? ` · page ${citation.page}` : ''}`}
       >
-        [{label}]
-      </Anchor>
+        {label}
+      </a>
     );
   }
   if (!final)
     return (
-      <Text span c="dimmed" size="sm">
-        [{label}]
-      </Text>
+      <span className="app-cite" data-state="pending">
+        {label}
+      </span>
     );
   return (
     <Tooltip label="Not found among the passages retrieved for this answer" withArrow>
-      <Text span c="orange.7" size="sm" td="underline dotted">
-        [{label}]
-      </Text>
+      <span className="app-cite" data-state="unverified">
+        {label}
+      </span>
     </Tooltip>
   );
 }
@@ -98,7 +98,7 @@ export function AnswerText({ text, citations, final }: Props) {
             );
           case 'paragraph':
             return (
-              <Text key={i} mb="xs" style={{ lineHeight: 1.6 }}>
+              <Text key={i} mb="xs" style={{ lineHeight: 1.65 }}>
                 <InlineText text={block.text} citations={citations} final={final} />
               </Text>
             );
@@ -114,7 +114,7 @@ export function AnswerText({ text, citations, final }: Props) {
             );
           case 'table':
             return (
-              <Table key={i} withTableBorder striped mb="xs" fz="sm">
+              <Table key={i} withTableBorder striped mb="xs" fz="sm" className="app-surface">
                 <Table.Thead>
                   <Table.Tr>
                     {block.header.map((h, j) => (

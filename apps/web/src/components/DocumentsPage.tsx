@@ -18,6 +18,8 @@ import {
 } from '@mantine/core';
 import { useCallback, useEffect, useState } from 'react';
 import { documentFileUrl, listDocuments, uploadDocument } from '../api/client';
+import { MONO } from '../theme';
+import { IconUpload } from './icons';
 import { DOC_TYPES, type DocType, type DocumentSummary, type IngestResult } from '../api/types';
 
 const TYPE_LABEL: Record<string, string> = {
@@ -66,7 +68,7 @@ function UploadCard({ onUploaded }: { onUploaded: () => void }) {
   };
 
   return (
-    <Card withBorder radius="md" padding="lg">
+    <Card radius="md" padding="lg" className="app-surface">
       <Title order={4} mb="xs">
         Upload a document
       </Title>
@@ -112,7 +114,12 @@ function UploadCard({ onUploaded }: { onUploaded: () => void }) {
           checked={replace}
           onChange={(e) => setReplace(e.currentTarget.checked)}
         />
-        <Button onClick={() => void submit()} loading={busy} disabled={!file || tooBig}>
+        <Button
+          onClick={() => void submit()}
+          loading={busy}
+          disabled={!file || tooBig}
+          leftSection={<IconUpload size={16} />}
+        >
           Upload and ingest
         </Button>
       </Group>
@@ -168,19 +175,38 @@ export function DocumentsPage() {
   );
 
   return (
-    <Stack gap="lg" py="md">
+    <Stack gap="lg" py="xl" px="md" maw={1100} mx="auto">
+      <div>
+        <Title order={2} fz={26}>
+          Documents
+        </Title>
+        <Text c="dimmed" size="sm" mt={4}>
+          The SOPs, work instructions, defect reports and manuals the assistant searches.
+        </Text>
+        {docs && (
+          <Group gap="xl" mt="md">
+            {[
+              ['Documents', docs.length],
+              ['Pages', docs.reduce((n, d) => n + (d.pageCount ?? 0), 0)],
+              ['Chunks', docs.reduce((n, d) => n + d.chunkCount, 0)],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <Text fz={22} fw={650} style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {value}
+                </Text>
+                <Text size="10px" c="dimmed" tt="uppercase" ff={MONO} fw={700}>
+                  {label}
+                </Text>
+              </div>
+            ))}
+          </Group>
+        )}
+      </div>
       <UploadCard onUploaded={() => load()} />
 
-      <Card withBorder radius="md" padding="lg">
+      <Card radius="md" padding="lg" className="app-surface">
         <Group justify="space-between" mb="md">
-          <Title order={4}>
-            Documents{' '}
-            {docs ? (
-              <Text span c="dimmed" fw={400}>
-                ({docs.length})
-              </Text>
-            ) : null}
-          </Title>
+          <Title order={4}>Library</Title>
           <TextInput
             placeholder="Filter by title, type or station"
             value={filter}
