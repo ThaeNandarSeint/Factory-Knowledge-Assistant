@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  integration:
+    # SQL guard + read-only role against a real Postgres with pgvector.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: fka
+          POSTGRES_PASSWORD: fka
+          POSTGRES_DB: fka
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U fka -d fka"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      PGPASSWORD: fka
+      ASSISTANT_RO_PASSWORD: assistant_ro_ci
+      DATABASE_URL: postgres://fka:fka@localhost:5432/fka
+      DATABASE_URL_RO: postgres://assistant_ro:assistant_ro_ci@localhost:5432/fka
+      EMBEDDING_PROVIDER: fake
+      LLM_PROVIDER: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Apply migrations
+        run: |
+          for f in db/init/*.sql; do
+            psql -v ON_ERROR_STOP=1 -q -h localhost -U fka -d fka -f "$f"
+          done
+      - run: pnpm seed
+      - run: pnpm test:integration
+      - run: pnpm ingest ./data/docs
+      # Keyless eval: real retrieval (hashed embeddings + full-text) and the rule-based demo agent.
+      # The retrieval gate catches regressions in chunking / search; agent numbers are smoke-level.
+      - name: Eval (golden set)
+        run: pnpm eval --min-hit5 0.9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: eval/reports/

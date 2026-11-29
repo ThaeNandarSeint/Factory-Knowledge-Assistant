@@ -1,0 +1,38 @@
+{
+  "name": "factory-knowledge-assistant",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @fka/api dev",
+    "dev:web": "pnpm --filter @fka/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "docker compose exec -T postgres sh /db/migrate.sh",
+    "db:reset": "docker compose down -v && docker compose up -d postgres",
+    "db:psql": "docker compose exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'",
+    "seed": "pnpm --filter @fka/scripts seed",
+    "gen:docs": "pnpm --filter @fka/scripts gen:docs",
+    "ingest": "pnpm --filter @fka/api ingest",
+    "search": "pnpm --filter @fka/api search",
+    "sql": "pnpm --filter @fka/api sql",
+    "test:integration": "pnpm --filter @fka/api test:integration",
+    "eval": "pnpm --filter @fka/eval eval"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@fka/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "ingest": "tsx src/ingestion/ingest.ts",
+    "search": "tsx src/retrieval/searchCli.ts",
+    "sql": "tsx src/sql/sqlCli.ts",
+    "test:integration": "INTEGRATION=1 vitest run test/integration"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "fastify": "^5.12.8",
+    "node-sql-parser": "^5.4.0",
+    "openai": "^7.65.0",
+    "pg": "^8.23.1",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

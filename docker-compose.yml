@@ -1,0 +1,61 @@
+name: factory-knowledge-assistant
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fka}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fka}
+      POSTGRES_DB: ${POSTGRES_DB:-fka}
+      ASSISTANT_RO_PASSWORD: ${ASSISTANT_RO_PASSWORD:-assistant_ro_dev}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs 001..005 once, on first boot of an empty volume.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      # `pnpm db:migrate` re-applies them to an existing volume.
+      - ./db/migrate.sh:/db/migrate.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-fka}:${POSTGRES_PASSWORD:-fka}@postgres:5432/${POSTGRES_DB:-fka}
+      DATABASE_URL_RO: postgres://assistant_ro:${ASSISTANT_RO_PASSWORD:-assistant_ro_dev}@postgres:5432/${POSTGRES_DB:-fka}
+      API_HOST: 0.0.0.0
+      API_PORT: 3000
+    ports:
+      - '${API_PORT:-3000}:3000'
+    volumes:
+      - ./data:/repo/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/health/live']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_PROXY_TARGET: http://api:3000
+    ports:
+      - '5173:5173'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

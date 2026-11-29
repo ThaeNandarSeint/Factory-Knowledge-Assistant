@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env
+*.log
+.DS_Store
+data/docs/manuals/*
+!data/docs/manuals/.gitkeep
+eval/reports/*
+!eval/reports/.gitkeep
+data/docs/uploads/

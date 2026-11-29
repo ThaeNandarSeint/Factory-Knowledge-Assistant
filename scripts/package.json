@@ -1,0 +1,23 @@
+{
+  "name": "@fka/scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "tsx seed-factory-data.ts",
+    "gen:docs": "tsx generate-synthetic-docs.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

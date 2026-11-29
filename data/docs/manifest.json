@@ -1,0 +1,182 @@
+[
+  {
+    "path": "sops/SOP-ST1-001.pdf",
+    "title": "SOP-ST1-001 PCBA Visual and Automated Optical Inspection",
+    "doc_type": "sop",
+    "station_code": "ST1",
+    "revision": "D",
+    "effective": "2026-03-02",
+    "owner": "Process Engineering – SMT (ext. 4110)"
+  },
+  {
+    "path": "sops/SOP-ST2-001.pdf",
+    "title": "SOP-ST2-001 Laser Die Attach and Cure",
+    "doc_type": "sop",
+    "station_code": "ST2",
+    "revision": "F",
+    "effective": "2026-05-18",
+    "owner": "Process Engineering – Die Attach (ext. 4120)"
+  },
+  {
+    "path": "sops/SOP-ST3-001.pdf",
+    "title": "SOP-ST3-001 Active Fiber Alignment",
+    "doc_type": "sop",
+    "station_code": "ST3",
+    "revision": "G",
+    "effective": "2026-06-09",
+    "owner": "Process Engineering – Optics (ext. 4130)"
+  },
+  {
+    "path": "sops/SOP-ST4-001.pdf",
+    "title": "SOP-ST4-001 Optical Specification Test",
+    "doc_type": "sop",
+    "station_code": "ST4",
+    "revision": "E",
+    "effective": "2026-04-21",
+    "owner": "Test Engineering (ext. 4140)"
+  },
+  {
+    "path": "sops/SOP-ST5-001.pdf",
+    "title": "SOP-ST5-001 Powered Burn-in",
+    "doc_type": "sop",
+    "station_code": "ST5",
+    "revision": "C",
+    "effective": "2026-02-10",
+    "owner": "Reliability Engineering (ext. 4150)"
+  },
+  {
+    "path": "sops/SOP-ST6-001.pdf",
+    "title": "SOP-ST6-001 Final Quality Check and Packing",
+    "doc_type": "sop",
+    "station_code": "ST6",
+    "revision": "B",
+    "effective": "2026-01-26",
+    "owner": "Quality Engineering (ext. 4160)"
+  },
+  {
+    "path": "sops/SOP-GEN-001.pdf",
+    "title": "SOP-GEN-001 ESD Control on the Assembly Line",
+    "doc_type": "sop",
+    "station_code": null,
+    "revision": "H",
+    "effective": "2025-10-06",
+    "owner": "Quality Engineering (ext. 4160)"
+  },
+  {
+    "path": "sops/SOP-GEN-002.pdf",
+    "title": "SOP-GEN-002 Nonconforming Material and Rework Disposition",
+    "doc_type": "sop",
+    "station_code": null,
+    "revision": "F",
+    "effective": "2026-02-23",
+    "owner": "Quality Engineering (ext. 4160)"
+  },
+  {
+    "path": "sops/SOP-GEN-003.pdf",
+    "title": "SOP-GEN-003 Fiber End-Face Cleaning and Inspection",
+    "doc_type": "sop",
+    "station_code": null,
+    "revision": "D",
+    "effective": "2026-04-22",
+    "owner": "Process Engineering – Optics (ext. 4130)"
+  },
+  {
+    "path": "work-instructions/WI-ST3-002.md",
+    "title": "WI-ST3-002 Fiber Alignment Rework",
+    "doc_type": "work_instruction",
+    "station_code": "ST3",
+    "revision": "C",
+    "effective": "2026-06-09",
+    "owner": "Process Engineering – Optics (ext. 4130)"
+  },
+  {
+    "path": "work-instructions/WI-ST4-002.md",
+    "title": "WI-ST4-002 Test Fixture Calibration and Golden Unit Check",
+    "doc_type": "work_instruction",
+    "station_code": "ST4",
+    "revision": "D",
+    "effective": "2026-04-21",
+    "owner": "Test Engineering (ext. 4140)"
+  },
+  {
+    "path": "work-instructions/WI-ST2-002.md",
+    "title": "WI-ST2-002 Epoxy Dispensing and Cure Profile",
+    "doc_type": "work_instruction",
+    "station_code": "ST2",
+    "revision": "B",
+    "effective": "2026-05-18",
+    "owner": "Process Engineering – Die Attach (ext. 4120)"
+  },
+  {
+    "path": "work-instructions/WI-ST1-002.md",
+    "title": "WI-ST1-002 AOI Program Changeover",
+    "doc_type": "work_instruction",
+    "station_code": "ST1",
+    "revision": "A",
+    "effective": "2025-09-15",
+    "owner": "Process Engineering – SMT (ext. 4110)"
+  },
+  {
+    "path": "work-instructions/WI-ST5-002.md",
+    "title": "WI-ST5-002 Burn-in Rack Loading and Rack Check",
+    "doc_type": "work_instruction",
+    "station_code": "ST5",
+    "revision": "C",
+    "effective": "2026-02-10",
+    "owner": "Reliability Engineering (ext. 4150)"
+  },
+  {
+    "path": "work-instructions/WI-ST6-002.md",
+    "title": "WI-ST6-002 Label Verification",
+    "doc_type": "work_instruction",
+    "station_code": "ST6",
+    "revision": "A",
+    "effective": "2026-01-26",
+    "owner": "Quality Engineering (ext. 4160)"
+  },
+  {
+    "path": "work-instructions/WI-GEN-003.md",
+    "title": "WI-GEN-003 Tray Handling and Traceability Scanning",
+    "doc_type": "work_instruction",
+    "station_code": null,
+    "revision": "B",
+    "effective": "2025-11-10",
+    "owner": "Manufacturing Engineering (ext. 4100)"
+  },
+  {
+    "path": "defect-reports/DR-2026-004.pdf",
+    "title": "DR-2026-004 BURNIN_DRIFT Cluster on Rack R3",
+    "doc_type": "defect_report",
+    "station_code": "ST5",
+    "revision": "Closed",
+    "effective": "2026-01-21",
+    "owner": "Reliability Engineering (ext. 4150)"
+  },
+  {
+    "path": "defect-reports/DR-2026-019.pdf",
+    "title": "DR-2026-019 SPEC_FAIL Investigation – Contaminated Test Jumper on TF-04B",
+    "doc_type": "defect_report",
+    "station_code": "ST4",
+    "revision": "Closed",
+    "effective": "2026-04-08",
+    "owner": "Test Engineering (ext. 4140)"
+  },
+  {
+    "path": "defect-reports/DR-2026-031.pdf",
+    "title": "DR-2026-031 VOID_DIE_ATTACH Excursion – Epoxy Lot EPX-2178",
+    "doc_type": "defect_report",
+    "station_code": "ST2",
+    "revision": "Closed",
+    "effective": "2026-05-06",
+    "owner": "Process Engineering – Die Attach (ext. 4120)"
+  },
+  {
+    "path": "defect-reports/DR-2026-044.pdf",
+    "title": "DR-2026-044 FIBER_MISALIGN Increase on Night Shift",
+    "doc_type": "defect_report",
+    "station_code": "ST3",
+    "revision": "Open – monitoring",
+    "effective": "2026-06-02",
+    "owner": "Process Engineering – Optics (ext. 4130)"
+  }
+]
